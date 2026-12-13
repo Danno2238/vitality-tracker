@@ -143,6 +143,7 @@
     margin-bottom: 8px;
     padding-bottom: 6px;
     border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
   }
   .card-title {
     font-weight: 700;
@@ -151,6 +152,7 @@
     letter-spacing: 0.4px;
     color: var(--text);
   }
+  .header-actions { display: flex; align-items: center; gap: 6px; }
   .badge {
     font-size: 11px;
     font-weight: 700;
@@ -295,16 +297,24 @@
     color: #ffffff;
   }
 
-  /* Hydration */
-  .water-row {
+  /* Counter Strip (Hydration & Stretches) */
+  .counter-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
   }
-  .water-val { font-size: 16px; font-weight: 700; color: var(--accent); }
-  .water-btns { display: flex; gap: 6px; }
+  .stretch-bar {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .counter-val { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .counter-val.goal-hit { color: var(--green); }
+  .counter-btns { display: flex; gap: 6px; }
   .mini-btn {
     background: var(--card-alt);
     border: 1px solid var(--border);
@@ -315,9 +325,14 @@
     font-weight: 600;
     cursor: pointer;
   }
+  .mini-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
   .mini-btn:active { transform: scale(0.96); }
 
-  /* Notes & Backup */
+  /* Notes & History */
   textarea, input[type="text"] {
     width: 100%;
     background: var(--card-alt);
@@ -329,6 +344,42 @@
     font-size: 13px;
   }
   textarea { min-height: 76px; resize: vertical; }
+  .notes-history {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .note-entry {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .note-entry.current-day {
+    border-color: var(--accent);
+  }
+  .note-entry-body { flex: 1; min-width: 0; }
+  .note-entry-date {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 2px;
+  }
+  .note-entry-text {
+    font-size: 12.5px;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
   .custom-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -403,12 +454,12 @@
       <div class="card-title">Hydration Target (96 oz)</div>
       <span class="badge" id="waterPct">0%</span>
     </div>
-    <div class="water-row">
+    <div class="counter-row">
       <div>
-        <div class="water-val"><span id="waterOz">0</span> / 96 oz</div>
+        <div class="counter-val"><span id="waterOz">0</span> / 96 oz</div>
         <div class="item-sub">Daily water intake</div>
       </div>
-      <div class="water-btns">
+      <div class="counter-btns">
         <button class="mini-btn" data-water="-8">-8</button>
         <button class="mini-btn" data-water="8">+8 oz</button>
         <button class="mini-btn" data-water="16">+16 oz</button>
@@ -417,7 +468,7 @@
     </div>
   </div>
 
-  <!-- 4. Kegel Interval Timer (Directly Above Conditioning & Pelvic Floor) -->
+  <!-- 4. Kegel Interval Timer -->
   <div class="card" id="kegelTimerCard">
     <div class="card-header">
       <div class="card-title">Kegel Interval Timer</div>
@@ -440,22 +491,43 @@
     </div>
   </div>
 
-  <!-- 5. Conditioning & Pelvic Floor -->
+  <!-- 5. Conditioning & Pelvic Floor + Rotational Stretches Counter -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Conditioning & Pelvic Floor</div>
       <span class="badge amber" id="peDayBadge">Routine</span>
     </div>
     <div id="peContainer"></div>
+
+    <!-- Rotational Stretches Counter (8+ Daily Target) -->
+    <div class="stretch-bar" id="stretchCounterBox">
+      <div class="counter-row">
+        <div>
+          <div class="counter-val" id="stretchVal"><span id="stretchCount">0</span> / 8+ Stretches</div>
+          <div class="item-sub" id="stretchSub">Auto-checks completion at 8+ reps</div>
+        </div>
+        <div class="counter-btns">
+          <button class="mini-btn" data-stretch="-1">-1</button>
+          <button class="mini-btn" data-stretch="1">+1</button>
+          <button class="mini-btn" data-stretch="2">+2</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- 6. Notes & Custom Labels -->
+  <!-- 6. Notes & All-Notes History -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Notes & Changes Log</div>
-      <button class="mini-btn" id="toggleLabelsBtn">Edit Labels</button>
+      <div class="header-actions">
+        <button class="mini-btn" id="toggleAllNotesBtn">All Notes (<span id="notesCountBadge">0</span>)</button>
+        <button class="mini-btn" id="toggleLabelsBtn">Edit Labels</button>
+      </div>
     </div>
     <textarea id="dailyNotes" placeholder="Daily notes, weights lifted, or schedule updates..."></textarea>
+
+    <!-- All Saved Notes History Panel -->
+    <div id="allNotesPanel" class="notes-history hidden"></div>
 
     <div id="customLabelsPanel" class="hidden">
       <div class="group-label" style="margin-top:10px;">Custom Routine Labels</div>
@@ -589,11 +661,17 @@
     return `${y}-${m}-${day}`;
   }
 
+  function parseDateKey(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+
   function getDayRecord(key) {
     if (!state.days[key]) {
-      state.days[key] = { checks: {}, water: 0, notes: "" };
+      state.days[key] = { checks: {}, water: 0, stretches: 0, notes: "" };
     }
     if (!state.days[key].checks) state.days[key].checks = {};
+    if (typeof state.days[key].stretches !== "number") state.days[key].stretches = 0;
     return state.days[key];
   }
 
@@ -684,6 +762,63 @@
     return label;
   }
 
+  function renderAllNotes() {
+    const panel = document.getElementById("allNotesPanel");
+    const activeKey = dateKey(currentDate);
+    const entries = Object.keys(state.days)
+      .filter(k => state.days[k] && typeof state.days[k].notes === "string" && state.days[k].notes.trim().length > 0)
+      .sort((a, b) => b.localeCompare(a));
+
+    document.getElementById("notesCountBadge").textContent = entries.length;
+    panel.innerHTML = "";
+
+    if (entries.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "item-sub";
+      empty.textContent = "No saved notes on any date yet.";
+      panel.appendChild(empty);
+      return;
+    }
+
+    entries.forEach(k => {
+      const d = parseDateKey(k);
+      const niceDate = d.toLocaleDateString("en-US", {
+        weekday: "short", month: "short", day: "numeric", year: "numeric"
+      });
+      const row = document.createElement("div");
+      row.className = "note-entry" + (k === activeKey ? " current-day" : "");
+
+      const body = document.createElement("div");
+      body.className = "note-entry-body";
+
+      const dateDiv = document.createElement("div");
+      dateDiv.className = "note-entry-date";
+      dateDiv.textContent = k === activeKey ? `${niceDate} (Viewing)` : niceDate;
+
+      const textDiv = document.createElement("div");
+      textDiv.className = "note-entry-text";
+      textDiv.textContent = state.days[k].notes.trim();
+
+      body.appendChild(dateDiv);
+      body.appendChild(textDiv);
+      row.appendChild(body);
+
+      if (k !== activeKey) {
+        const jumpBtn = document.createElement("button");
+        jumpBtn.className = "mini-btn";
+        jumpBtn.textContent = "Jump";
+        jumpBtn.addEventListener("click", () => {
+          currentDate = parseDateKey(k);
+          previewDow = "auto";
+          render();
+        });
+        row.appendChild(jumpBtn);
+      }
+
+      panel.appendChild(row);
+    });
+  }
+
   function render() {
     const key = dateKey(currentDate);
     const rec = getDayRecord(key);
@@ -767,13 +902,29 @@
     const peItems = buildPeItems(dow);
     peItems.forEach(item => peContainer.appendChild(renderCheckItem(item, rec)));
 
-    // 5. Notes & Custom Labels
+    // Rotational Stretches Counter (Shown on Mon–Sat; hidden on Sun rest day)
+    const stretchBox = document.getElementById("stretchCounterBox");
+    if (dow === 0) {
+      stretchBox.classList.add("hidden");
+    } else {
+      stretchBox.classList.remove("hidden");
+      const sc = rec.stretches || 0;
+      document.getElementById("stretchCount").textContent = sc;
+      const stretchValEl = document.getElementById("stretchVal");
+      stretchValEl.classList.toggle("goal-hit", sc >= 8);
+      document.getElementById("stretchSub").textContent = (dow === 2 || dow === 4 || dow === 6)
+        ? (sc >= 8 ? "8+ daily target reached ✓" : "Primary T/Th/S target: 8+ reps")
+        : "Optional maintenance reps (primary days: Tue/Thu/Sat)";
+    }
+
+    // 5. Notes, All-Notes History & Custom Labels
     const notesEl = document.getElementById("dailyNotes");
     if (document.activeElement !== notesEl) notesEl.value = rec.notes || "";
     document.getElementById("lblGirth").value = state.labels.girth;
     document.getElementById("lblStretch").value = state.labels.stretch;
     document.getElementById("lblPump").value = state.labels.pump;
     document.getElementById("lblRest").value = state.labels.rest;
+    renderAllNotes();
 
     // Progress Bar
     const trackedIds = [];
@@ -980,10 +1131,30 @@
     });
   });
 
+  document.querySelectorAll("[data-stretch]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const dow = currentDate.getDay();
+      const rec = getDayRecord(dateKey(currentDate));
+      rec.stretches = Math.max(0, (rec.stretches || 0) + Number(btn.dataset.stretch));
+      if (dow === 2 || dow === 4 || dow === 6) {
+        rec.checks["pe_stretch"] = rec.stretches >= 8;
+      }
+      saveState();
+      render();
+    });
+  });
+
   document.getElementById("dailyNotes").addEventListener("input", (e) => {
     const rec = getDayRecord(dateKey(currentDate));
     rec.notes = e.target.value;
     saveState();
+    renderAllNotes();
+  });
+
+  document.getElementById("toggleAllNotesBtn").addEventListener("click", (e) => {
+    const panel = document.getElementById("allNotesPanel");
+    panel.classList.toggle("hidden");
+    e.currentTarget.classList.toggle("active", !panel.classList.contains("hidden"));
   });
 
   document.getElementById("toggleLabelsBtn").addEventListener("click", () => {

@@ -18,6 +18,8 @@
     --green-soft: rgba(22, 138, 62, 0.12);
     --amber: #b4690e;
     --amber-soft: rgba(180, 105, 14, 0.12);
+    --red: #c93434;
+    --red-soft: rgba(201, 52, 52, 0.12);
     --checkbox-border: #9aa7b8;
     --shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
     --radius: 12px;
@@ -35,6 +37,8 @@
     --green-soft: rgba(52, 199, 89, 0.15);
     --amber: #f5a623;
     --amber-soft: rgba(245, 166, 35, 0.14);
+    --red: #ff5c5c;
+    --red-soft: rgba(255, 92, 92, 0.15);
     --checkbox-border: #4a5264;
     --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   }
@@ -253,6 +257,60 @@
     color: var(--muted);
   }
 
+  /* Kegel Interval Timer */
+  .kegel-box {
+    margin-top: 8px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .kegel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .kegel-mode-btns { display: flex; gap: 4px; }
+  .kegel-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .kegel-phase {
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .kegel-phase.squeeze { color: var(--red); }
+  .kegel-phase.relax { color: var(--green); }
+  .kegel-phase.idle { color: var(--accent); }
+  .kegel-meta { font-size: 11.5px; color: var(--muted); }
+  .kegel-clock {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    min-width: 44px;
+    text-align: right;
+  }
+  .kegel-controls {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .kegel-controls .mini-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
   /* Hydration */
   .water-row {
     display: flex;
@@ -375,13 +433,36 @@
     </div>
   </div>
 
-  <!-- 4. Conditioning & Pelvic Floor -->
+  <!-- 4. Conditioning & Pelvic Floor + Live Kegel Timer -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Conditioning & Pelvic Floor</div>
       <span class="badge amber" id="peDayBadge">Routine</span>
     </div>
     <div id="peContainer"></div>
+
+    <!-- Interactive Kegel Interval Timer -->
+    <div class="kegel-box">
+      <div class="kegel-top">
+        <span class="group-label" style="margin:0;">Kegel Interval Timer</span>
+        <div class="kegel-mode-btns">
+          <button class="day-pill active" id="kModeStd">Standard (3×10)</button>
+          <button class="day-pill" id="kModeRev">Reverse (2×8)</button>
+        </div>
+      </div>
+      <div class="kegel-display">
+        <div>
+          <div class="kegel-phase idle" id="kPhaseText">Ready</div>
+          <div class="kegel-meta" id="kMetaText">Set 1 of 3 • Rep 1 of 10 (4s hold / 5s relax)</div>
+        </div>
+        <div class="kegel-clock" id="kClock">04s</div>
+      </div>
+      <div class="kegel-controls">
+        <button class="mini-btn primary" id="kStartBtn">Start</button>
+        <button class="mini-btn" id="kResetBtn">Reset</button>
+        <button class="mini-btn" id="kVibeBtn">Vibe/Beep: ON</button>
+      </div>
+    </div>
   </div>
 
   <!-- 5. Notes & Custom Labels -->
@@ -727,6 +808,162 @@
     document.getElementById("progressFill").style.width = `${totalPct}%`;
   }
 
+  // --- Interactive Kegel Timer Logic ---
+  const KEGEL_MODES = {
+    std: { label: "Squeeze", restLabel: "Relax", sets: 3, reps: 10, activeSec: 4, restSec: 5, setRestSec: 15, checkId: "pf_kegel" },
+    rev: { label: "Reverse Drop", restLabel: "Neutral Relax", sets: 2, reps: 8, activeSec: 5, restSec: 5, setRestSec: 15, checkId: "pf_rev" }
+  };
+
+  let kMode = "std";
+  let kRunning = false;
+  let kTimerId = null;
+  let kSet = 1;
+  let kRep = 1;
+  let kPhase = "idle"; // idle | active | rest | setrest | done
+  let kSecLeft = KEGEL_MODES.std.activeSec;
+  let kCueOn = true;
+
+  function triggerCue(freq = 520, ms = 110) {
+    if (!kCueOn) return;
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => { osc.stop(); ctx.close(); }, ms);
+    } catch (e) {}
+  }
+
+  function updateKegelUI() {
+    const cfg = KEGEL_MODES[kMode];
+    const phaseEl = document.getElementById("kPhaseText");
+    const metaEl = document.getElementById("kMetaText");
+    const clockEl = document.getElementById("kClock");
+    const startBtn = document.getElementById("kStartBtn");
+
+    document.getElementById("kModeStd").classList.toggle("active", kMode === "std");
+    document.getElementById("kModeRev").classList.toggle("active", kMode === "rev");
+    startBtn.textContent = kRunning ? "Pause" : (kPhase === "idle" || kPhase === "done" ? "Start" : "Resume");
+
+    phaseEl.className = "kegel-phase";
+    if (kPhase === "idle") {
+      phaseEl.classList.add("idle");
+      phaseEl.textContent = "Ready";
+      metaEl.textContent = `Set 1 of ${cfg.sets} • Rep 1 of ${cfg.reps} (${cfg.activeSec}s / ${cfg.restSec}s)`;
+      clockEl.textContent = `${String(cfg.activeSec).padStart(2, "0")}s`;
+    } else if (kPhase === "active") {
+      phaseEl.classList.add("squeeze");
+      phaseEl.textContent = cfg.label;
+      metaEl.textContent = `Set ${kSet} of ${cfg.sets} • Rep ${kRep} of ${cfg.reps}`;
+      clockEl.textContent = `${String(kSecLeft).padStart(2, "0")}s`;
+    } else if (kPhase === "rest") {
+      phaseEl.classList.add("relax");
+      phaseEl.textContent = cfg.restLabel;
+      metaEl.textContent = `Set ${kSet} of ${cfg.sets} • Rep ${kRep} of ${cfg.reps}`;
+      clockEl.textContent = `${String(kSecLeft).padStart(2, "0")}s`;
+    } else if (kPhase === "setrest") {
+      phaseEl.classList.add("relax");
+      phaseEl.textContent = "Set Recovery";
+      metaEl.textContent = `Next: Set ${kSet} of ${cfg.sets}`;
+      clockEl.textContent = `${String(kSecLeft).padStart(2, "0")}s`;
+    } else if (kPhase === "done") {
+      phaseEl.classList.add("relax");
+      phaseEl.textContent = "Complete ✓";
+      metaEl.textContent = `All ${cfg.sets} sets finished & checked off`;
+      clockEl.textContent = "00s";
+    }
+  }
+
+  function resetKegel() {
+    clearInterval(kTimerId);
+    kRunning = false;
+    kSet = 1;
+    kRep = 1;
+    kPhase = "idle";
+    kSecLeft = KEGEL_MODES[kMode].activeSec;
+    updateKegelUI();
+  }
+
+  function tickKegel() {
+    const cfg = KEGEL_MODES[kMode];
+    kSecLeft -= 1;
+    if (kSecLeft > 0) {
+      updateKegelUI();
+      return;
+    }
+
+    if (kPhase === "active") {
+      kPhase = "rest";
+      kSecLeft = cfg.restSec;
+      triggerCue(380, 90);
+    } else if (kPhase === "rest") {
+      if (kRep < cfg.reps) {
+        kRep += 1;
+        kPhase = "active";
+        kSecLeft = cfg.activeSec;
+        triggerCue(620, 110);
+      } else if (kSet < cfg.sets) {
+        kSet += 1;
+        kRep = 1;
+        kPhase = "setrest";
+        kSecLeft = cfg.setRestSec;
+        triggerCue(440, 160);
+      } else {
+        clearInterval(kTimerId);
+        kRunning = false;
+        kPhase = "done";
+        triggerCue(760, 260);
+        const rec = getDayRecord(dateKey(currentDate));
+        rec.checks[cfg.checkId] = true;
+        saveState();
+        render();
+      }
+    } else if (kPhase === "setrest") {
+      kPhase = "active";
+      kSecLeft = cfg.activeSec;
+      triggerCue(620, 110);
+    }
+    updateKegelUI();
+  }
+
+  document.getElementById("kModeStd").addEventListener("click", () => { kMode = "std"; resetKegel(); });
+  document.getElementById("kModeRev").addEventListener("click", () => { kMode = "rev"; resetKegel(); });
+
+  document.getElementById("kStartBtn").addEventListener("click", () => {
+    if (kRunning) {
+      clearInterval(kTimerId);
+      kRunning = false;
+      updateKegelUI();
+      return;
+    }
+    if (kPhase === "idle" || kPhase === "done") {
+      kSet = 1;
+      kRep = 1;
+      kPhase = "active";
+      kSecLeft = KEGEL_MODES[kMode].activeSec;
+      triggerCue(620, 110);
+    }
+    kRunning = true;
+    updateKegelUI();
+    kTimerId = setInterval(tickKegel, 1000);
+  });
+
+  document.getElementById("kResetBtn").addEventListener("click", resetKegel);
+
+  document.getElementById("kVibeBtn").addEventListener("click", (e) => {
+    kCueOn = !kCueOn;
+    e.target.textContent = `Vibe/Beep: ${kCueOn ? "ON" : "OFF"}`;
+  });
+
+  // Navigation & Controls
   document.getElementById("prevDay").addEventListener("click", () => {
     currentDate.setDate(currentDate.getDate() - 1);
     previewDow = "auto";
@@ -813,6 +1050,7 @@
     reader.readAsText(file);
   });
 
+  updateKegelUI();
   render();
 })();
 </script>

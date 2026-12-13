@@ -19,7 +19,6 @@
     --amber: #b4690e;
     --amber-soft: rgba(180, 105, 14, 0.12);
     --red: #c93434;
-    --red-soft: rgba(201, 52, 52, 0.12);
     --checkbox-border: #9aa7b8;
     --shadow: 0 2px 8px rgba(16, 24, 40, 0.06);
     --radius: 12px;
@@ -38,7 +37,6 @@
     --amber: #f5a623;
     --amber-soft: rgba(245, 166, 35, 0.14);
     --red: #ff5c5c;
-    --red-soft: rgba(255, 92, 92, 0.15);
     --checkbox-border: #4a5264;
     --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   }
@@ -258,52 +256,38 @@
   }
 
   /* Kegel Interval Timer */
-  .kegel-box {
-    margin-top: 8px;
-    background: var(--card-alt);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 10px;
-  }
-  .kegel-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    margin-bottom: 6px;
-  }
   .kegel-mode-btns { display: flex; gap: 4px; }
   .kegel-display {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 6px 8px;
+    padding: 8px 10px;
     border-radius: 8px;
-    background: var(--card);
+    background: var(--card-alt);
     border: 1px solid var(--border);
   }
   .kegel-phase {
     font-weight: 800;
-    font-size: 13px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.4px;
   }
   .kegel-phase.squeeze { color: var(--red); }
   .kegel-phase.relax { color: var(--green); }
   .kegel-phase.idle { color: var(--accent); }
-  .kegel-meta { font-size: 11.5px; color: var(--muted); }
+  .kegel-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
   .kegel-clock {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
-    min-width: 44px;
+    min-width: 48px;
     text-align: right;
   }
   .kegel-controls {
     display: flex;
     gap: 6px;
-    margin-top: 7px;
+    margin-top: 8px;
   }
   .kegel-controls .mini-btn.primary {
     background: var(--accent);
@@ -404,7 +388,30 @@
     <div id="workoutBody"></div>
   </div>
 
-  <!-- 2. Supplement Stack -->
+  <!-- 2. Dedicated Kegel Interval Timer -->
+  <div class="card" id="kegelTimerCard">
+    <div class="card-header">
+      <div class="card-title">Kegel Interval Timer</div>
+      <div class="kegel-mode-btns">
+        <button class="day-pill active" id="kModeStd">Standard (3×10)</button>
+        <button class="day-pill" id="kModeRev">Reverse (2×8)</button>
+      </div>
+    </div>
+    <div class="kegel-display">
+      <div>
+        <div class="kegel-phase idle" id="kPhaseText">Ready</div>
+        <div class="kegel-meta" id="kMetaText">Set 1 of 3 • Rep 1 of 10 (4s hold / 5s relax)</div>
+      </div>
+      <div class="kegel-clock" id="kClock">04s</div>
+    </div>
+    <div class="kegel-controls">
+      <button class="mini-btn primary" id="kStartBtn">Start</button>
+      <button class="mini-btn" id="kResetBtn">Reset</button>
+      <button class="mini-btn" id="kVibeBtn">Vibe/Beep: ON</button>
+    </div>
+  </div>
+
+  <!-- 3. Supplement Stack -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Daily Supplement Stack</div>
@@ -413,7 +420,7 @@
     <div id="stackContainer"></div>
   </div>
 
-  <!-- 3. Hydration Tracker -->
+  <!-- 4. Hydration Tracker -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Hydration Target (96 oz)</div>
@@ -422,7 +429,7 @@
     <div class="water-row">
       <div>
         <div class="water-val"><span id="waterOz">0</span> / 96 oz</div>
-        <div class="item-sub">Drives Cowper's & prostatic fluid volume</div>
+        <div class="item-sub">Daily water intake</div>
       </div>
       <div class="water-btns">
         <button class="mini-btn" data-water="-8">-8</button>
@@ -433,45 +440,22 @@
     </div>
   </div>
 
-  <!-- 4. Conditioning & Pelvic Floor + Live Kegel Timer -->
+  <!-- 5. Conditioning & Pelvic Floor -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Conditioning & Pelvic Floor</div>
       <span class="badge amber" id="peDayBadge">Routine</span>
     </div>
     <div id="peContainer"></div>
-
-    <!-- Interactive Kegel Interval Timer -->
-    <div class="kegel-box">
-      <div class="kegel-top">
-        <span class="group-label" style="margin:0;">Kegel Interval Timer</span>
-        <div class="kegel-mode-btns">
-          <button class="day-pill active" id="kModeStd">Standard (3×10)</button>
-          <button class="day-pill" id="kModeRev">Reverse (2×8)</button>
-        </div>
-      </div>
-      <div class="kegel-display">
-        <div>
-          <div class="kegel-phase idle" id="kPhaseText">Ready</div>
-          <div class="kegel-meta" id="kMetaText">Set 1 of 3 • Rep 1 of 10 (4s hold / 5s relax)</div>
-        </div>
-        <div class="kegel-clock" id="kClock">04s</div>
-      </div>
-      <div class="kegel-controls">
-        <button class="mini-btn primary" id="kStartBtn">Start</button>
-        <button class="mini-btn" id="kResetBtn">Reset</button>
-        <button class="mini-btn" id="kVibeBtn">Vibe/Beep: ON</button>
-      </div>
-    </div>
   </div>
 
-  <!-- 5. Notes & Custom Labels -->
+  <!-- 6. Notes & Custom Labels -->
   <div class="card">
     <div class="card-header">
       <div class="card-title">Notes & Changes Log</div>
       <button class="mini-btn" id="toggleLabelsBtn">Edit Labels</button>
     </div>
-    <textarea id="dailyNotes" placeholder="Log baseline feel, fullness, leaking, weights lifted, or stack start dates..."></textarea>
+    <textarea id="dailyNotes" placeholder="Daily notes, weights lifted, or schedule updates..."></textarea>
 
     <div id="customLabelsPanel" class="hidden">
       <div class="group-label" style="margin-top:10px;">Custom Routine Labels</div>
@@ -501,7 +485,7 @@
     1: {
       title: "Monday — Upper Body A",
       badge: "6:30–7:15 PM",
-      note: "Chest, Back & Delts • 60–90s rest • Pre-workout L-Arginine Pro at 5:30–5:45 PM",
+      note: "Chest, Back & Delts • 60–90s rest • Pre-workout at 5:30–5:45 PM",
       exercises: [
         { id: "w_mon_1", name: "Incline Dumbbell Press (or Smith Incline)", detail: "3 sets × 8–10 reps • 90s rest" },
         { id: "w_mon_2", name: "Lat Pulldown (Wide or Neutral Grip)", detail: "3 sets × 8–12 reps • 90s rest" },
@@ -514,7 +498,7 @@
     3: {
       title: "Wednesday — Lower Body A",
       badge: "6:30–7:15 PM",
-      note: "Quads, Hamstrings & Pelvic Flow • Exhale smoothly on lifts; avoid clenching pelvic floor",
+      note: "Quads, Hamstrings & Core • Exhale smoothly on lifts",
       exercises: [
         { id: "w_wed_1", name: "Leg Press (Feet Mid-Platform)", detail: "3 sets × 10–12 reps • 90s rest" },
         { id: "w_wed_2", name: "Dumbbell Romanian Deadlift (RDL)", detail: "3 sets × 10–12 reps • 90s rest" },
@@ -527,12 +511,12 @@
     4: {
       title: "Thursday — Upper Body B",
       badge: "6:30–7:15 PM",
-      note: "Back Density, Press & Arms • Chest-supported row protects lower back after work",
+      note: "Back Density, Press & Arms • Chest-supported row protects lower back",
       exercises: [
         { id: "w_thu_1", name: "Chest-Supported Machine Row (or T-Bar)", detail: "3 sets × 8–10 reps • 90s rest" },
         { id: "w_thu_2", name: "Flat Dumbbell Press (or Converging Press)", detail: "3 sets × 8–12 reps • 90s rest" },
         { id: "w_thu_3", name: "Dumbbell Seated Shoulder Press (or Machine)", detail: "3 sets × 10–12 reps • 75s rest" },
-        { id: "w_thu_4", name: "Cable Face Pulls", detail: "3 sets × 12–15 reps • 60s rest (posture & rear delts)" },
+        { id: "w_thu_4", name: "Cable Face Pulls", detail: "3 sets × 12–15 reps • 60s rest" },
         { id: "w_thu_5", name: "Superset: Incline DB Curls + Overhead Cable Triceps", detail: "2 sets × 10–12 reps each • 60s rest" },
         { id: "w_thu_cardio", name: "Finisher: Incline Treadmill Walk", detail: "12–15 min • 8–12% incline @ 3.0–3.5 mph" }
       ]
@@ -540,11 +524,11 @@
     6: {
       title: "Saturday — Lower Body B",
       badge: "Daytime Slot",
-      note: "Glutes, Legs & Core • Weekend Tongkat Ali reset day • Extra 5 min incline cardio",
+      note: "Glutes, Legs & Core • Extra 5 min incline cardio",
       exercises: [
         { id: "w_sat_1", name: "Smith Machine Squat (or Goblet Squat)", detail: "3 sets × 8–10 reps • 90s rest" },
         { id: "w_sat_2", name: "Bulgarian Split Squats (or DB Walking Lunges)", detail: "2–3 sets × 10 reps/leg • 75s rest" },
-        { id: "w_sat_3", name: "Hip Abductor / Adductor Machine", detail: "2 sets × 15 reps each • Moderate weight for pelvic blood flow" },
+        { id: "w_sat_3", name: "Hip Abductor / Adductor Machine", detail: "2 sets × 15 reps each • Moderate weight" },
         { id: "w_sat_4", name: "Plank (or Cable Woodchoppers)", detail: "3 sets × 30–45 sec • 45–60s rest" },
         { id: "w_sat_cardio", name: "Finisher: Incline Treadmill Walk", detail: "15–20 min • 8–12% incline @ 3.0–3.5 mph" }
       ]
@@ -555,7 +539,7 @@
     girth: "Girth Session (Warm-up + Jelq)",
     stretch: "Rotational Stretches (8+ Daily)",
     pump: "Optional Pump (3–5 inHg • 2–3 × 5–10m)",
-    rest: "Full Tissue & CNS Recovery Day"
+    rest: "Full Recovery Day"
   };
 
   function applyTheme(mode) {
@@ -626,8 +610,8 @@
         label: "Breakfast (Oatmeal + 1 tbsp MCT Oil)",
         items: [
           ...(isWeekday ? [{ id: "s_am_ta", name: "ND Tongkat Ali 10% (100 mg)", detail: "Mon–Fri cycle (off Sat/Sun)" }] : []),
-          { id: "s_am_pyg", name: "Swanson Pygeum (1st Cap)", detail: "Prostatic & Cowper's fluid priming" },
-          { id: "s_am_lec", name: "Sunflower Lecithin (1,200 mg)", detail: "1st daily dose for semen viscosity/volume" }
+          { id: "s_am_pyg", name: "Swanson Pygeum (1st Cap)", detail: "Morning dose" },
+          { id: "s_am_lec", name: "Sunflower Lecithin (1,200 mg)", detail: "Morning dose" }
         ]
       },
       {
@@ -646,7 +630,7 @@
       {
         label: "Dinner",
         items: [
-          { id: "s_din_pyg", name: "Swanson Pygeum (2nd Cap)", detail: "Sustains overnight gland reserve" },
+          { id: "s_din_pyg", name: "Swanson Pygeum (2nd Cap)", detail: "Evening dose" },
           { id: "s_din_lec", name: "Sunflower Lecithin (1,200 mg)", detail: "2,400 mg/day total" },
           { id: "s_din_zn", name: "Zinc (30 mg) + Copper (2 mg)", detail: "Keep separate from Eye Health (40 mg Zn UL)" }
         ]
@@ -654,7 +638,7 @@
       {
         label: "Bedtime",
         items: [
-          { id: "s_bed_mag", name: "Magnesium Glycinate (200–300 mg)", detail: "Smooth-muscle relaxation, sleep & insulin sensitivity" }
+          { id: "s_bed_mag", name: "Magnesium Glycinate (200–300 mg)", detail: "Evening wind-down & recovery" }
         ]
       }
     ];
@@ -664,17 +648,17 @@
     const L = state.labels;
     const list = [];
     if (dow === 1 || dow === 3 || dow === 5) {
-      list.push({ id: "pe_girth", name: L.girth, detail: "Mon / Wed / Fri girth focus • Moderate intensity" });
-      list.push({ id: "pe_pump", name: L.pump, detail: "Optional post-jelq • Gauge strictly 3–5 inHg" });
+      list.push({ id: "pe_girth", name: L.girth, detail: "Mon / Wed / Fri • Moderate intensity" });
+      list.push({ id: "pe_pump", name: L.pump, detail: "Optional • Gauge strictly 3–5 inHg" });
     } else if (dow === 2 || dow === 4 || dow === 6) {
-      list.push({ id: "pe_stretch", name: L.stretch, detail: "Tue / Thu / Sat tunica & ligament conditioning" });
+      list.push({ id: "pe_stretch", name: L.stretch, detail: "Tue / Thu / Sat routine" });
     } else {
-      list.push({ id: "pe_rest", name: L.rest, detail: "Sunday complete rest • No gym, no PE" });
+      list.push({ id: "pe_rest", name: L.rest, detail: "Sunday rest day" });
     }
 
     if (dow !== 0) {
-      list.push({ id: "pf_kegel", name: "Standard Kegel Intervals (3 × 10)", detail: "4s firm squeeze / 5s full relax • Builds ejection power" });
-      list.push({ id: "pf_rev", name: "Reverse Kegels (2 × 8)", detail: "Gentle pelvic floor drop/relaxation • Keeps Cowper's ducts open" });
+      list.push({ id: "pf_kegel", name: "Standard Kegel Intervals (3 × 10)", detail: "4s hold / 5s relax" });
+      list.push({ id: "pf_rev", name: "Reverse Kegels (2 × 8)", detail: "5s drop / 5s relax" });
     }
     return list;
   }
@@ -745,8 +729,8 @@
       const restDiv = document.createElement("div");
       restDiv.className = "rest-box";
       restDiv.innerHTML = dow === 0
-        ? "<strong>Complete Rest Day:</strong> No lifting and no PE today so CNS, joints, and smooth muscle recover fully."
-        : "<strong>Off From Planet Fitness:</strong> Focus on hydration (96 oz), your daily supplement stack, and scheduled PE / Pelvic Floor work.";
+        ? "<strong>Complete Rest Day:</strong> No lifting and no conditioning today."
+        : "<strong>Off From Planet Fitness:</strong> Focus on hydration, supplement stack, and scheduled conditioning.";
       wBody.appendChild(restDiv);
     }
 
@@ -819,7 +803,7 @@
   let kTimerId = null;
   let kSet = 1;
   let kRep = 1;
-  let kPhase = "idle"; // idle | active | rest | setrest | done
+  let kPhase = "idle";
   let kSecLeft = KEGEL_MODES.std.activeSec;
   let kCueOn = true;
 

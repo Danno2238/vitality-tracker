@@ -388,7 +388,36 @@
     <div id="workoutBody"></div>
   </div>
 
-  <!-- 2. Dedicated Kegel Interval Timer -->
+  <!-- 2. Supplement Stack -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Daily Supplement Stack</div>
+      <span class="badge green" id="stackModeBadge">Weekday</span>
+    </div>
+    <div id="stackContainer"></div>
+  </div>
+
+  <!-- 3. Hydration Tracker -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Hydration Target (96 oz)</div>
+      <span class="badge" id="waterPct">0%</span>
+    </div>
+    <div class="water-row">
+      <div>
+        <div class="water-val"><span id="waterOz">0</span> / 96 oz</div>
+        <div class="item-sub">Daily water intake</div>
+      </div>
+      <div class="water-btns">
+        <button class="mini-btn" data-water="-8">-8</button>
+        <button class="mini-btn" data-water="8">+8 oz</button>
+        <button class="mini-btn" data-water="16">+16 oz</button>
+        <button class="mini-btn" data-water="24">+24 oz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Kegel Interval Timer (Directly Above Conditioning & Pelvic Floor) -->
   <div class="card" id="kegelTimerCard">
     <div class="card-header">
       <div class="card-title">Kegel Interval Timer</div>
@@ -408,35 +437,6 @@
       <button class="mini-btn primary" id="kStartBtn">Start</button>
       <button class="mini-btn" id="kResetBtn">Reset</button>
       <button class="mini-btn" id="kVibeBtn">Vibe/Beep: ON</button>
-    </div>
-  </div>
-
-  <!-- 3. Supplement Stack -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">Daily Supplement Stack</div>
-      <span class="badge green" id="stackModeBadge">Weekday</span>
-    </div>
-    <div id="stackContainer"></div>
-  </div>
-
-  <!-- 4. Hydration Tracker -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">Hydration Target (96 oz)</div>
-      <span class="badge" id="waterPct">0%</span>
-    </div>
-    <div class="water-row">
-      <div>
-        <div class="water-val"><span id="waterOz">0</span> / 96 oz</div>
-        <div class="item-sub">Daily water intake</div>
-      </div>
-      <div class="water-btns">
-        <button class="mini-btn" data-water="-8">-8</button>
-        <button class="mini-btn" data-water="8">+8 oz</button>
-        <button class="mini-btn" data-water="16">+16 oz</button>
-        <button class="mini-btn" data-water="24">+24 oz</button>
-      </div>
     </div>
   </div>
 
